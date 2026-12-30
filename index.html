@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can I park here? New York City</title>
+<meta name="description" content="Type an address in New York City and see what could get you a parking ticket there.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='6' fill='%23fff' stroke='%23b8112b' stroke-width='3'/><text x='16' y='23' font-family='sans-serif' font-weight='800' font-size='19' text-anchor='middle' fill='%23b8112b'>P</text></svg>">
+<link rel="preload" href="font/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Can I park here?</h1>
+    <p>See what could get you a ticket at an address in New York City.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <label for="address">Address</label>
+      <input id="address" type="text" placeholder="695 Park Ave" enterkeyhint="search"
+        role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
+      <ul id="matches" role="listbox" aria-label="Addresses" hidden></ul>
+    </div>
+    <div class="field">
+      <label for="time">When</label>
+      <input id="time" type="datetime-local">
+    </div>
+    <button id="go" type="submit">Check</button>
+    <button id="here" type="button" class="link">Use my location</button>
+  </form>
+  <p id="message" role="status"></p>
+
+  <section id="start">
+    <h2>What it checks</h2>
+    <ul>
+      <li>Fire hydrants, and how far they are</li>
+      <li>The parking signs on your side of the street</li>
+      <li>Schools and signs for school days</li>
+      <li>A year of parking tickets on that block, hour by hour</li>
+    </ul>
+    <p>You can also pick a street on the map.</p>
+  </section>
+
+  <article id="result" hidden aria-live="polite"></article>
+</main>
+<div id="map" role="region" aria-label="Map"></div>
+<footer>
+  <p>This page is a warning, not permission. Signs change, and the city's list has mistakes.
+    The sign on the street is always right.</p>
+  <p>Data: <a href="https://opendata.cityofnewyork.us/" target="_blank">NYC Open Data</a><span id="period"></span>.
+    Map: <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>.</p>
+</footer>
+</body>
+</html>
