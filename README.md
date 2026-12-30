@@ -4,6 +4,8 @@ Type an address in New York City and a time, and see what could get you a parkin
 
 I deliver packages in New York, and these are the things I check every time I park.
 
+**[Try it in your browser](https://sebastianf04.github.io/can-i-park-here/)**, with nothing to install.
+
 ![The page for an address in Manhattan](docs/page.png)
 
 ## What it does
