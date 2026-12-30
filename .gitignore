@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Made by "python -m parking download" and "python -m parking build"
+/data/
+/site/

@@ -1,0 +1,123 @@
+/* The colours and the letters come from New York's parking signs: red for rules, green for
+   meters. Overpass is based on Highway Gothic, the lettering of American road signs. */
+@font-face { font-family: Overpass; font-weight: 400; font-display: swap; src: url(font/overpass-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Overpass; font-weight: 700; font-display: swap; src: url(font/overpass-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Overpass; font-weight: 800; font-display: swap; src: url(font/overpass-latin-800-normal.woff2) format("woff2"); }
+
+:root {
+  --red: #b8112b; --green: #0a6638; --ink: #1d2023; --muted: #5a6067;
+  --line: #d3d6d9; --panel: #f1f2f3; --bar: #a9aeb4; --plate: #fff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.5 Overpass, system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 2px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+main { padding: 28px 20px 32px; }
+#result { scroll-margin-top: 16px; }
+h1 { font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+header p { margin-top: 8px; color: var(--muted); }
+h2 { font-size: 20px; font-weight: 800; line-height: 1.25; }
+h3, h4 { margin: 0; font-size: 17px; font-weight: 700; }
+
+#form { display: grid; gap: 14px; margin-top: 24px; }
+.field { position: relative; }
+label { display: block; margin-bottom: 4px; font-weight: 700; }
+input {
+  width: 100%; height: 48px; padding: 4px 12px 0; border: 1px solid #868c93; border-radius: 6px;
+  background: #fff; font-size: 18px;
+}
+#go {
+  height: 48px; padding-top: 4px; border: 0; border-radius: 6px; background: var(--ink); color: #fff;
+  font-size: 18px; font-weight: 700;
+}
+#go:hover { background: #000; }
+.link { justify-self: start; padding: 4px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+#matches {
+  position: absolute; z-index: 1100; inset: calc(100% + 4px) 0 auto; overflow: hidden;
+  border: 1px solid #868c93; border-radius: 6px; background: #fff; box-shadow: 0 8px 24px #0003;
+}
+#matches li { padding: 12px 12px 8px; cursor: pointer; }
+#matches li + li { border-top: 1px solid var(--line); }
+#matches li[aria-selected="true"], #matches li:hover { background: var(--panel); }
+#message:not(:empty) { margin-top: 14px; font-weight: 700; }
+
+#start { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+#start ul { margin: 10px 0 14px; }
+#start li { padding: 7px 0 5px; border-bottom: 1px solid var(--line); }
+
+#result { margin-top: 28px; }
+#result > section { margin-top: 32px; }
+.answer { padding: 18px 18px 14px; border-radius: 8px; background: var(--panel); }
+.answer.no { background: var(--red); color: #fff; }
+.answer.pay { padding: 16px 16px 12px; border: 2px solid var(--green); background: #fff; }
+.answer h2 { font-size: 30px; line-height: 1.1; letter-spacing: -.01em; }
+.answer p { margin-top: 6px; }
+
+/* A sign on the page looks like the sign on the street. */
+.signs { display: grid; gap: 14px; margin-top: 14px; }
+.sign { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; }
+.plate {
+  display: grid; place-content: center; min-height: 92px; padding: 10px 8px 6px; border-radius: 7px;
+  border: 2px solid var(--red); outline: 1px solid var(--line); outline-offset: 2px;
+  background: var(--plate); color: var(--red); text-align: center;
+  font-size: 13px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere;
+}
+.plate b { display: block; font-size: 18px; font-weight: 800; line-height: 1.05; }
+.plate.meter { border-color: var(--green); color: var(--green); }
+.sign h4 { margin-top: 2px; line-height: 1.3; }
+.signs + h3 { margin-top: 24px; }
+.sign p { margin-top: 2px; color: var(--muted); }
+.tag { display: inline-block; padding: 4px 8px 1px; border-radius: 4px; background: var(--panel); font-size: 14px; font-weight: 700; line-height: 1.3; }
+.tag.now { background: var(--red); color: #fff; }
+.tag.now.meter { background: var(--green); }
+
+.checks { margin-top: 10px; }
+.checks li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 12px 0 8px; border-top: 1px solid var(--line); }
+.checks li:last-child { border-bottom: 1px solid var(--line); }
+.bad { color: var(--red); font-weight: 700; }
+
+.chart { position: relative; margin-top: 18px; }
+.chart svg { display: block; overflow: visible; }
+.chart .bar { fill: var(--bar); }
+.chart .chosen .bar { fill: var(--ink); }
+.chart g:hover .bar, .chart g:focus .bar { fill: var(--muted); }
+.chart g { outline: 0; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart .value { fill: var(--ink); font-weight: 700; font-size: 14px; }
+.tip {
+  position: absolute; top: -8px; padding: 6px 10px 3px; border-radius: 5px; background: var(--ink);
+  color: #fff; font-size: 14px; line-height: 1.3; white-space: nowrap; pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+th { color: var(--muted); font-size: 14px; font-weight: 400; text-align: left; }
+th, td { padding: 9px 0 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th:nth-child(n+2), td:nth-child(n+2) { padding-left: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+details { margin-top: 12px; }
+summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+footer { padding: 18px 20px 24px; color: var(--muted); font-size: 15px; }
+footer p + p { margin-top: 8px; }
+
+#map { position: relative; height: 62vh; background: var(--panel); font: inherit; }
+.leaflet-container a { color: var(--ink); }
+.leaflet-tooltip { font: 14px/1.3 Overpass, sans-serif; padding: 6px 8px 3px; }
+.pin { display: grid; place-items: center; padding-top: 3px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); color: #fff; font: 800 15px/1 Overpass, sans-serif; box-shadow: 0 1px 6px #0006; }
+
+@media (min-width: 900px) {
+  body { display: grid; grid-template: "main map" 1fr "footer map" auto / 480px minmax(0, 1fr); min-height: 100vh; }
+  main { grid-area: main; padding: 36px 32px; }
+  footer { grid-area: footer; margin: 0 32px; padding: 18px 0 28px; border-top: 1px solid var(--line); }
+  #map { grid-area: map; position: sticky; top: 0; height: 100vh; height: 100dvh; }
+}
+@media (pointer: coarse) {
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+  .link, summary { padding: 10px 0; }
+}
