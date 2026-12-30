@@ -14,7 +14,7 @@ const block = (changes = {}) => ({
   left: [2, 98], right: [1, 99], signs: [], tickets: [], ...changes,
 });
 const near = (a, b, by = 1) => assert.ok(Math.abs(a - b) <= by, `${a} is not close to ${b}`);
-const WEDNESDAY = { weekday: 2, month: 10, minutes: 11 * 60 };
+const WEDNESDAY = { weekday: 2, minutes: 11 * 60 };
 
 test("reads an address", () => {
   const read = (text) => Object.values(readAddress(text)).join("|");
@@ -139,29 +139,32 @@ test("knows when a sign is in effect", () => {
   assert.equal(state(sign([3], 11, 12)), "no");
   assert.deepEqual(stateOf(sign([2], 16, 19), WEDNESDAY), { state: "later", from: 960 });
   assert.deepEqual(stateOf(sign([0, 1, 2, 3, 4, 5, 6], 0, 24), WEDNESDAY), { state: "now", until: 0, school: false });
+  assert.deepEqual(stateOf(sign([2], 8, 24), WEDNESDAY), { state: "now", until: 1440, school: false });
 });
 
 test("a sign can go on after midnight", () => {
   const tuesdayNight = { times: [{ days: [1], start: 22 * 60, end: 5 * 60, school: false }] };
-  const at = (weekday, hour) => stateOf(tuesdayNight, { weekday, month: 10, minutes: hour * 60 }).state;
+  const at = (weekday, hour) => stateOf(tuesdayNight, { weekday, minutes: hour * 60 }).state;
   assert.equal(at(1, 23), "now");
   assert.equal(at(2, 4), "now");
   assert.equal(at(2, 5), "no");
   assert.equal(at(2, 23), "no");
 });
 
-test("a sign that starts just after midnight", () => {
-  const thursday = { times: [{ days: [3], start: 0, end: 180, school: false }] };
+test("a sign that starts in the coming night", () => {
+  const thursday = { kind: "cleaning", times: [{ days: [3], start: 0, end: 180, school: false }] };
   assert.deepEqual(stateOf(thursday, { ...WEDNESDAY, minutes: 23 * 60 + 30 }), { state: "later", from: 1440 });
-  assert.equal(stateOf(thursday, { ...WEDNESDAY, minutes: 22 * 60 }).state, "no");
+  assert.equal(stateOf(thursday, { ...WEDNESDAY, minutes: 22 * 60 }).state, "later");
+  assert.equal(stateOf(thursday, { ...WEDNESDAY, minutes: 17 * 60 }).state, "no");
+  // A holiday ends at midnight.
+  const holidayNight = { ...WEDNESDAY, minutes: 23 * 60, holiday: "Christmas Day" };
+  assert.equal(stateOf(thursday, holidayNight).state, "later");
 });
 
-test("school days are not in the weekend or in summer", () => {
+test("school days can be in summer, but not in the weekend", () => {
   const school = { times: [{ days: [0, 1, 2, 3, 4, 5, 6], start: 420, end: 960, school: true }] };
   assert.equal(stateOf(school, WEDNESDAY).state, "now");
   assert.equal(stateOf(school, { ...WEDNESDAY, weekday: 5 }).state, "no");
-  assert.equal(stateOf(school, { ...WEDNESDAY, month: 7 }).state, "no");
-  assert.equal(stateOf(school, { ...WEDNESDAY, month: 8 }).state, "no");
 });
 
 test("knows the six big holidays", () => {
@@ -187,6 +190,8 @@ test("only signs that count every day stay on for a holiday", () => {
   assert.equal(stateOf(sign([0, 1, 2, 3, 4]), when).state, "holiday");
   assert.equal(stateOf(sign(everyDay, "standing", true), when).state, "holiday");
   assert.equal(stateOf(sign(everyDay, "meter"), when).state, "holiday");
+  assert.equal(stateOf(sign(everyDay, "limit"), when).state, "now");
+  assert.equal(stateOf(sign([1], "permitted"), when).state, "no"); // no parking on the other days
 });
 
 test("a rule usually ends at the next pole", () => {

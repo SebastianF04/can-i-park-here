@@ -7,9 +7,6 @@ import pytest
 
 from parking.times import EVERY_DAY, Times, read_times
 
-NOT_WRITTEN_YET = read_times("NO PARKING ANYTIME") is None
-pytestmark = pytest.mark.skipif(NOT_WRITTEN_YET, reason="read_times is not written yet")
-
 MON, TUE, WED, THU, FRI, SAT, SUN = EVERY_DAY
 
 
@@ -27,6 +24,7 @@ SIGNS = {
     "NO PARKING TUESDAY FRIDAY 11AM-12:30PM": [Times((TUE, FRI), at(11), at(12, 30))],
     # 3. From one day to another
     "NO PARKING MONDAY-FRIDAY 8AM-6PM": [Times((MON, TUE, WED, THU, FRI), at(8), at(18))],
+    "NO STANDING SUNDAY-THURSDAY 7PM-MIDNIGHT": [Times((MON, TUE, WED, THU, SUN), at(19), at(24))],
     # 4. Every day, or all days but one
     "NO PARKING 7AM-7PM ALL DAYS": [Times(EVERY_DAY, at(7), at(19))],
     "2 HMP 9AM-7PM EXCEPT SUNDAY": [Times((MON, TUE, WED, THU, FRI, SAT), at(9), at(19))],
@@ -57,7 +55,11 @@ SIGNS = {
 NOT_SURE = [
     "FARMERS MARKET ONLY JUNE 1 - NOV 30 THURSDAY 6AM-6PM",  # only in some months
     "NO PARKING SATURDAY SUNDAY HOLIDAYS",  # we do not know the holidays
-    "NO PARKING 9:30-11AM TUES & FRI",  # fine to read this one too, if you want a challenge
+    "NO PARKING 9:30-11AM TUES & FRI",  # short names, and AM is missing after 9:30
+    "AMBULANCE AMBULETTE ONLY MONDAY-FRIDAY 8 AM-8PM",  # a space in the middle of a time
+    "2 HMP MONDAY-FRIDAY 6PM-10PM STAURDAY 9AM-10PM",  # a spelling mistake
+    "TRUCK LOADING ONLY MONDAY-FRIDAY 7AM-6PM OTHER TIMES NO STANDING",  # always forbidden
+    "TRUCK LOADING ONLY SATURDAY & SUNDAY 7AM-2PM 2PM-7AM ALL DAYS",  # which days, which hours?
 ]
 
 
@@ -66,12 +68,7 @@ def test_sign(text):
     assert read_times(text) == SIGNS[text]
 
 
-@pytest.mark.parametrize("text", NOT_SURE[:2])
+@pytest.mark.parametrize("text", NOT_SURE)
 def test_says_so_when_not_sure(text):
-    assert read_times(text) is None
-
-
-def test_never_reads_half_a_sign():
     """A wrong answer is worse than no answer."""
-    right = [Times((TUE, FRI), at(9, 30), at(11))]
-    assert read_times(NOT_SURE[2]) in (None, right)
+    assert read_times(text) is None

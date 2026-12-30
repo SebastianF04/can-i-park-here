@@ -10,6 +10,7 @@ const MAX_NUMBER_GAP = 30; // the same number as in streets.py
 const TILE = [0.005, 0.004]; // the same numbers as in build.py
 const DAY = 24 * 60;
 const SOON = 60; // minutes
+const NIGHT = 6 * 60; // who parks at 10 PM also needs to know about a rule at 3 AM
 const QUEENS = 4;
 
 // --- Addresses ---
@@ -257,37 +258,40 @@ export function signsAt(spot, words) {
 // "holiday" (off because of a holiday), or "unknown" if we cannot read its hours.
 export function stateOf(sign, when) {
   if (!sign.times) return { state: "unknown" };
-  if (when.holiday && !countsOnHolidays(sign)) return { state: "holiday" };
+  const off = when.holiday && !countsOnHolidays(sign);
   let next = null;
   let last = null;
   for (const { days, start, end, school } of sign.times) {
-    const counts = (weekday) => days.includes(weekday)
-      && (!school || (weekday < 5 && when.month !== 7 && when.month !== 8));
+    // Schools can be open in summer too, so July and August are not special.
+    const counts = (weekday) => days.includes(weekday) && (!school || weekday < 5);
     const overnight = end <= start;
-    if (counts(when.weekday)) {
+    if (!off && counts(when.weekday)) {
       if (when.minutes >= start && (overnight || when.minutes < end)) {
-        return { state: "now", until: end % DAY, school };
+        return { state: "now", until: end - start === DAY ? 0 : end, school };
       }
       if (when.minutes < start) next = Math.min(next ?? DAY, start);
       else last = Math.max(last ?? 0, end);
     }
-    // A rule that starts soon after midnight.
-    if (counts((when.weekday + 1) % 7) && start + DAY - when.minutes <= SOON) {
+    // A rule that starts in the coming night, after midnight.
+    if (counts((when.weekday + 1) % 7) && start + DAY - when.minutes <= NIGHT) {
       next = Math.min(next ?? Infinity, start + DAY);
     }
     // A rule that began last night, like 10PM-5AM.
-    if (overnight && counts((when.weekday + 6) % 7) && when.minutes < end) {
+    if (!off && overnight && counts((when.weekday + 6) % 7) && when.minutes < end) {
       return { state: "now", until: end, school };
     }
   }
   if (next !== null) return { state: "later", from: next };
+  if (off) return { state: "holiday" };
   return last === null ? { state: "no" } : { state: "over", ended: last };
 }
 
-// On big holidays meters are off, and so are signs that do not count all seven days.
+// On big holidays meters are off, and so are signs that do not count all seven days. But
+// "parking permitted Tuesday only" forbids parking on all other days, so it counts all seven.
 function countsOnHolidays(sign) {
+  if (sign.kind === "permitted") return true;
   const days = new Set(sign.times.filter((time) => !time.school).flatMap((time) => time.days));
-  return days.size === 7 && !["meter", "commercial", "limit"].includes(sign.kind);
+  return days.size === 7 && !["meter", "commercial"].includes(sign.kind);
 }
 
 // The city's six "major legal holidays", or "" on other days. Monday is 0.

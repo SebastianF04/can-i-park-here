@@ -150,7 +150,7 @@ function chosenTime() {
   const [year, month, day] = date.split("-").map(Number);
   const [hour, minute] = clock.split(":").map(Number);
   const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
-  return { weekday, month, hour, minutes: hour * 60 + minute, holiday: holiday(month, day, weekday) };
+  return { weekday, hour, minutes: hour * 60 + minute, holiday: holiday(month, day, weekday) };
 }
 
 function clock(minutes) {

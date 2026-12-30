@@ -48,7 +48,7 @@ I checked the result against other data from the city:
 1. **Download** ([`download.py`](src/parking/download.py)). About 850 MB, one week of tickets at a time.
 2. **Read the streets** ([`streets.py`](src/parking/streets.py)). Every street is cut into blocks. The streets and corners form a graph, and Dijkstra's algorithm walks along it to place signs.
 3. **Clean and count the tickets** ([`build.py`](src/parking/build.py)). SQLite cleans the 10 million rows with SQL, Python finds the block for each of the 1.1 million different places, and SQL counts the tickets by block, reason and hour.
-4. **Read the signs** ([`signs.py`](src/parking/signs.py), [`times.py`](src/parking/times.py)). There are 2,100 different texts on the signs.
+4. **Read the signs** ([`signs.py`](src/parking/signs.py), [`times.py`](src/parking/times.py)). There are 2,100 different texts on the signs, and the program finds the kind of rule, the days and the hours in them. A text like `NO PARKING MAY 15 - SEPT 30 SATURDAY SUNDAY & HOLIDAYS` is too hard for it. Then it says so, because a wrong answer can cost a driver $115. It reads almost 99% of the signs on the streets.
 5. **Write small files.** The city is cut into 4,171 tiles. The page loads one list of all streets (350 KB compressed), and then only the tiles around you, usually less than 200 KB. So it works on a phone and needs no server.
 
 The page is in [`page/`](page). Its rules are in [`check.js`](page/check.js): which signs count at a spot, by following their arrows, and whether they are in effect at that time.
@@ -81,9 +81,9 @@ The second line tests the rules of the page and needs [Node.js](https://nodejs.o
 
 ## Limits
 
-- **Not finished yet:** the page does not read the days and hours on a sign. It shows the sign and asks you to read them yourself.
 - Tickets show where the city writes tickets, not how likely you are to get one.
 - Tickets from cameras on buses end on September 24, because the city adds them late.
+- About 1% of the signs have hours that the program can't read. The page shows their words and asks you to read them.
 - About 6% of the signs could not be placed on a block, and temporary signs are not in the city's list.
 - The place of a house number on its block is an estimate, so distances are too.
 - The city has no map of driveways. The page can only show past tickets for blocking one.
